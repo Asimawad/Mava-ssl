@@ -377,7 +377,11 @@ class SmaxWrapper(JaxMarlWrapper):
     def action_dim(self) -> chex.Array:
         """Get the actions dim for each agent."""
         single_agent_action_space = self._env.action_space(self.agents[0])
-        return single_agent_action_space.n
+        # Handle both discrete and continuous action spaces
+        if _is_discrete(single_agent_action_space):
+            return single_agent_action_space.n
+        else:  # Box (continuous)
+            return single_agent_action_space.shape[0]
 
     def action_mask(self, wrapped_env_state: Any) -> Array:
         """Get action mask for each agent."""
@@ -454,6 +458,29 @@ class MPEWrapper(JaxMarlWrapper):
         global_state = jnp.concatenate([obs[agent_id] for agent_id in obs])
         return jnp.tile(global_state, (self.num_agents, 1))
 
+    # Add ICRL properties
+    @cached_property
+    def base_obs_dim(self) -> int:
+        """Get the base observation size from JaxMarl (before any ICRL modifications).
+        
+        This is the observation size that JaxMarl gives us, works for ANY MPE scenario.
+        """
+        return self._env.observation_space(self.agents[0]).shape[0]
+    
+    @cached_property
+    def icrl_info(self) -> Dict[str, int]:
+        """Provide ICRL-relevant information about observations.
+        
+        Returns dictionary with:
+        - base_obs_dim: Size of JaxMarl observation
+        - current_goal_size: Expected size of current goal (1 for MPE)
+        - goal_size: Size of goal (1 for ICRL)
+        """
+        return {
+            "base_obs_dim": self.base_obs_dim,
+            "current_goal_size": 1,  # MPE current goal is always 1D (min_distance)
+            "goal_size": 1,  # ICRL always adds 1 goal
+        }
 
 class MPEGraphWrapper(GraphWrapper):
     """Wrapper for the MPE environment that adds a graph to the observation.

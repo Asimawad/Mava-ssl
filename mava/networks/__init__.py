@@ -22,4 +22,5 @@ from mava.networks.base import (
     RecurrentValueNet,
     ScannedRNN,
 )
+from mava.networks.icrl import SAEncoder, GoalEncoder, ICRLActor
 from mava.networks.sable_network import SableNetwork

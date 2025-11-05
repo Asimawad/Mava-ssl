@@ -178,9 +178,30 @@ def make_ff_eval_act_fn(actor_apply_fn: ActorApply, config: DictConfig) -> EvalA
     def eval_act_fn(
         params: FrozenDict, timestep: TimeStep, key: PRNGKey, actor_state: ActorState
     ) -> Tuple[Action, Dict]:
-        pi = actor_apply_fn(params, timestep.observation)
-        action = pi.mode() if config.arch.evaluation_greedy else pi.sample(seed=key)
-        return action, {}
+        # Extract agents_view from Observation NamedTuple
+        obs = timestep.observation.agents_view if hasattr(timestep.observation, 'agents_view') else timestep.observation
+        
+        # Handle ICRL actor which returns (means, log_stds) instead of a distribution
+        if hasattr(config.system, 'use_icrl') and config.system.use_icrl:
+            import distrax
+            import jax
+            import jax.numpy as jnp
+            means, log_stds = actor_apply_fn(params, obs)
+            
+            # For discrete actions (SMAX)
+            if config.system.discrete_actions:
+                pi = distrax.Categorical(logits=means)
+                action = pi.mode() if config.arch.evaluation_greedy else pi.sample(seed=key)
+            else:
+                # For continuous actions
+                stds = jnp.exp(log_stds)
+                action = means if config.arch.evaluation_greedy else jnp.tanh(means + stds * jax.random.normal(key, means.shape))
+            return action, {}
+        else:
+            # Standard case: actor returns a distribution
+            pi = actor_apply_fn(params, obs)
+            action = pi.mode() if config.arch.evaluation_greedy else pi.sample(seed=key)
+            return action, {}
 
     return eval_act_fn
 

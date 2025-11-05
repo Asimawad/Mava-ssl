@@ -1,0 +1,21 @@
+# @package _global_
+
+env_name: MPE
+scenario:
+  name: MPE_simple_tag_v3
+  task_name: simple_tag
+  task_config:
+    num_good: 1
+    num_adversaries: 6
+    num_obstacles: 2
+    max_cycles: 25
+
+kwargs: {}
+implicit_agent_id: false
+
+# ICRL-specific settings
+icrl:
+  obs_dim: 28  # Base observation size without goal
+  goal_dim: 2  # [min_dist, placeholder]
+  goal_start_idx: 28  # Where goal starts in observation
+  goal_end_idx: 30  # Where goal ends (obs_dim + goal_dim)

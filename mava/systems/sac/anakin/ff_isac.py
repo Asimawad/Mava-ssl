@@ -90,7 +90,6 @@ def init(
 
     key = jax.random.PRNGKey(cfg.system.seed)
     devices = jax.devices()
-
     def replicate(x: Any) -> Any:
         """First replicate the update batch dim then put on devices."""
         x = tree.map(lambda y: jnp.broadcast_to(y, (cfg.system.update_batch_size, *y.shape)), x)
@@ -492,6 +491,8 @@ def make_update_fns(
 
 def run_experiment(cfg: DictConfig) -> float:
     # Add runtime variables to config
+    print("you are here")
+    breakpoint()
     cfg.logger.system_name = "ff_isac"
     cfg.arch.n_devices = len(jax.devices())
     cfg = check_total_timesteps(cfg)

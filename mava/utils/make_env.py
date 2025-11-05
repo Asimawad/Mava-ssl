@@ -59,6 +59,7 @@ from mava.wrappers import (
     UoeWrapper,
     VectorConnectorWrapper,
     async_multiagent_worker,
+    ICRLGoalWrapper,
 )
 from mava.wrappers.graph_wrapper import GraphWrapper
 from mava.wrappers.jaxmarl import MPEGraphWrapper
@@ -102,6 +103,12 @@ def add_extra_wrappers(
     before converting observation to GraphObservation."""
     # Disable the AgentID wrapper if the environment has implicit agent IDs.
     config.system.add_agent_id = config.system.add_agent_id & (~config.env.implicit_agent_id)
+    
+    # CRL Goal Wrapper (modifies observations)
+    if config.system.get("use_icrl", False):
+        train_env = ICRLGoalWrapper(train_env, config.env.env_name, config.system.icrl.obs_dim, config.system.icrl.goal_dim, config.system.icrl.goal_start_idx, config.system.icrl.goal_end_idx)
+        eval_env = ICRLGoalWrapper(eval_env, config.env.env_name, config.system.icrl.obs_dim, config.system.icrl.goal_dim, config.system.icrl.goal_start_idx, config.system.icrl.goal_end_idx)
+
 
     if config.system.add_agent_id:
         train_env = AgentIDWrapper(train_env)

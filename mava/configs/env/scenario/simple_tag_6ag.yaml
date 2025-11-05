@@ -1,0 +1,8 @@
+# Simple tag scenario with 6 predators, 1 prey, 2 landmarks
+name: MPE_simple_tag_v3
+task_name: simple_tag_6ag
+
+task_config:
+  num_good_agents: 1
+  num_adversaries: 6
+  num_obs: 2
