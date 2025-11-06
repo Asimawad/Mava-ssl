@@ -8,7 +8,7 @@ use_icrl: true
 seed: 1
 
 # Training steps
-total_timesteps: 10000000  # From args.total_env_steps
+total_timesteps: 1000000000  # From args.total_env_steps
 num_updates: ~  # Derived from total_timesteps
 explore_steps: 1000  # From args.min_replay_size (will prefill this many)
 update_batch_size: 1
